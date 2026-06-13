@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Area | College Events</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- HTML5 QR Code Scanner -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="brand">CampusConnect Admin</a>
+            <button class="mobile-menu-btn"
+                onclick="document.getElementById('nav-links-menu').classList.toggle('active')">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links-menu">
+                <button class="theme-toggle" id="theme-toggle" onclick="app.toggleTheme()"
+                    title="Toggle Light/Dark Mode">
+                    🌓
+                </button>
+                <a href="index.html" class="nav-item">← Back to Site</a>
+                <a href="#" class="btn btn-secondary" onclick="adminApp.openScanner()">📷 Scan Tickets</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login View -->
+    <div class="modal-overlay active" id="admin-login-modal">
+        <div class="modal-content" style="max-width: 420px; text-align: center; padding: 3rem 2.5rem;">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--text-main);">Organizer Auth</h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2.5rem;">test / test</p>
+
+            <form id="admin-login-form" onsubmit="adminApp.login(event)" style="text-align: left;">
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="admin-username">Username</label>
+                    <input type="text" id="admin-username" required placeholder="admin" autofocus>
+                </div>
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" required placeholder="password">
+                </div>
+                <button type="submit" class="btn" style="width: 100%; padding: 1.1rem; font-size: 1.05rem;">Enter Admin
+                    Portal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div class="modal-overlay" id="scanner-modal">
+        <div class="modal-content" style="max-width: 600px; text-align: center;">
+            <button class="close-btn" onclick="adminApp.closeScanner()" title="Close">✕</button>
+            <h2 style="margin-bottom: 1.5rem;">Verify Ticket</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">Point your camera at a participant's QR ticket to
+                mark them present.</p>
+
+            <div id="reader"></div>
+
+            <div id="scan-result"
+                style="margin-top: 1.5rem; display: none; padding: 1rem; border-radius: 8px; font-weight: 600;">
+                <!-- Scan result appears here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main id="admin-content" class="hidden">
+
+        <div class="section-header">
+            <h2 class="section-title">Dashboard Overview</h2>
+            <button class="btn"
+                onclick="adminApp.openModal('event-modal'); adminApp.isEditing=false; document.getElementById('create-event-form').reset();">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    style="margin-right: 0.2rem;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                </svg>
+                New Event
+            </button>
+        </div>
+
+        <!-- Stats summary -->
+        <div class="grid"
+            style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <div class="card" style="text-align: center; padding: 2.5rem 2rem;">
+                <h3 id="stat-events"
+                    style="font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #c084fc, #38bdf8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                    0</h3>
+                <p
+                    style="color: var(--text-muted); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; font-weight: 600;">
+                    Active Events</p>
+            </div>
+            <div class="card" style="text-align: center; padding: 2.5rem 2rem;">
+                <h3 id="stat-users" style="font-size: 3.5rem; font-weight: 800; color: var(--text-main);">0</h3>
+                <p
+                    style="color: var(--text-muted); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; font-weight: 600;">
+                    Total Registrations</p>
+            </div>
+        </div>
+
+        <!-- Graphical Analytics -->
+        <div class="chart-container">
+            <h3 style="margin-bottom: 1rem; font-size: 1.2rem;">Registrations per Event (Graphic Representation)</h3>
+            <canvas id="registrationsChart" style="max-height: 250px;"></canvas>
+        </div>
+
+        <!-- Participants View -->
+        <div id="participants-view" class="hidden" style="margin-bottom: 5rem; animation: slideUp 0.5s ease-out;">
+            <div class="section-header">
+                <h3 id="participant-list-title" class="section-title" style="font-size: 1.5rem;">Registrations</h3>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="adminApp.openScanner()">📷 Scan QR</button>
+                    <button class="btn" id="btn-export-csv" onclick="adminApp.exportReport()">📥 Export CSV</button>
+                    <button class="btn btn-secondary" onclick="adminApp.hideParticipants()">Close Table</button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact Info</th>
+                            <th>Department</th>
+                            <th>Attendance Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="participant-list-body">
+                        <!-- Rows injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Admin Search & Filter Bar -->
+        <h3 style="margin-bottom: 1.5rem; font-size: 1.5rem;">Manage Database</h3>
+        <div class="filters-bar">
+            <input type="text" id="admin-search-events" placeholder="Search events by name..."
+                onkeyup="adminApp.loadDashboard()">
+            <select id="admin-filter-status" onchange="adminApp.loadDashboard()">
+                <option value="all">All Events (Active & Canceled)</option>
+                <option value="active">Active Only</option>
+                <option value="canceled">Canceled Only</option>
+            </select>
+            <button class="btn btn-secondary" style="padding: 0.6rem 1rem;"
+                onclick="document.getElementById('admin-search-events').value=''; document.getElementById('admin-filter-status').value='all'; adminApp.loadDashboard();">Clear
+                Filters</button>
+        </div>
+
+        <!-- Active Events List -->
+        <div class="grid" id="admin-events-grid" style="margin-bottom: 4rem;">
+            <!-- Event cards rendered here -->
+        </div>
+    </main>
+
+    <!-- Create/Edit Event Modal -->
+    <div class="modal-overlay" id="event-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <button class="close-btn" onclick="adminApp.closeModal('event-modal')" title="Close">✕</button>
+            <h2 id="modal-title-action" style="margin-bottom: 2rem;">Create Event</h2>
+
+            <form id="create-event-form" onsubmit="adminApp.saveEvent(event)">
+                <input type="hidden" id="event-id-hidden">
+
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label for="event-title">Event Title</label>
+                        <input type="text" id="event-title" required placeholder="e.g. NextGen Hackathon">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="event-status">Status</label>
+                        <select id="event-status" required>
+                            <option value="active">Active</option>
+                            <option value="canceled">Canceled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="event-date">Date</label>
+                        <input type="date" id="event-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-time">Start Time</label>
+                        <input type="time" id="event-time" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-endtime">End Time</label>
+                        <input type="time" id="event-endtime" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="event-location">Physical Location Name</label>
+                    <input type="text" id="event-location" required placeholder="e.g. Main College Auditorium">
+                </div>
+
+                <div class="form-group">
+                    <label for="event-poster">Upload Event Poster</label>
+                    <input type="file" id="event-poster" accept="image/*">
+                    <small style="color: var(--text-muted); font-size: 0.8rem; margin-top: -0.3rem;"
+                        id="poster-hint">Max file size 2MB</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="event-desc">Description</label>
+                    <textarea id="event-desc" required placeholder="Outline the event expectations..." rows="4"
+                        style="resize: vertical;"></textarea>
+                </div>
+
+                <button type="submit" class="btn" style="margin-top: 1rem; width: 100%; padding: 1rem;">Publish
+                    Details</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

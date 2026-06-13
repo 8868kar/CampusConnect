@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Events Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Responsive Professional Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="brand" onclick="app.showPage('home')">CampusConnect</a>
+            <button class="mobile-menu-btn"
+                onclick="document.getElementById('nav-links-menu').classList.toggle('active')">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links-menu">
+                <button class="theme-toggle" id="theme-toggle" onclick="app.toggleTheme()"
+                    title="Toggle Light/Dark Mode">
+                    🌓
+                </button>
+                <a href="#" class="nav-item"
+                    onclick="app.showPage('home'); document.getElementById('nav-links-menu').classList.remove('active')">Events</a>
+                <a href="#" class="nav-item"
+                    onclick="app.showPage('dashboard'); document.getElementById('nav-links-menu').classList.remove('active')">My
+                    Dashboard</a>
+                <a href="admin.html" class="btn btn-secondary">Admin Portal</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="main-content">
+
+        <!-- Home / Events Page -->
+        <div id="page-home">
+            <div class="hero">
+                <h1>Discover Campus Events</h1>
+                <p>Your centralized hub to find, register, and track the most exciting upcoming workshops, hackathons,
+                    and fests happening at our college.</p>
+                <button class="btn" style="padding: 1rem 2.5rem; font-size: 1.1rem; border-radius: 12px;"
+                    onclick="document.getElementById('events-section').scrollIntoView({behavior: 'smooth'})">
+                    Explore Now
+                </button>
+            </div>
+
+            <div class="section-header" id="events-section">
+                <h2 class="section-title">Upcoming Events</h2>
+            </div>
+
+            <!-- Filters for Participant -->
+            <div class="filters-bar" id="participant-filters">
+                <input type="text" id="search-events" placeholder="Search by event name..."
+                    onkeyup="app.renderEvents()">
+                <input type="date" id="filter-date" onchange="app.renderEvents()" title="Filter by date">
+                <select id="filter-location" onchange="app.renderEvents()">
+                    <option value="">All Locations</option>
+                </select>
+                <button class="btn btn-secondary" style="padding: 0.6rem 1rem;"
+                    onclick="document.getElementById('search-events').value=''; document.getElementById('filter-date').value=''; document.getElementById('filter-location').value=''; app.renderEvents();">Clear</button>
+            </div>
+
+            <div class="grid" id="events-grid">
+                <!-- Events will be rendered here via JS -->
+            </div>
+        </div>
+
+        <!-- Participant Dashboard -->
+        <div id="page-dashboard" class="hidden">
+            <div class="section-header">
+                <h2 class="section-title">My Dashboard</h2>
+            </div>
+            <p style="color: var(--text-muted); margin-bottom: 2.5rem; font-size: 1.1rem;">Track all the events you are
+                currently registered for in one place.</p>
+
+            <!-- Login Prompt -->
+            <div id="dashboard-login" class="card"
+                style="text-align: center; max-width: 450px; margin: 0 auto; padding: 3rem 2rem;">
+                <h3 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Access Dashboard</h3>
+                <p style="margin-bottom: 2rem;">Enter your registered academic email.</p>
+                <div class="form-group" style="margin-bottom: 1.5rem; text-align: left;">
+                    <input type="email" id="participate-email-login" placeholder="student@college.edu"
+                        style="font-size: 1.1rem; padding: 1rem;">
+                </div>
+                <button class="btn" style="width: 100%; padding: 1rem;" onclick="app.loginParticipant()">View
+                    Registrations</button>
+            </div>
+
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="hidden">
+                <h3 style="margin-bottom: 2rem; font-size: 1.5rem; color: var(--text-main);">Welcome back, <span
+                        id="dash-user" style="color: var(--primary);"></span></h3>
+                <div class="grid" id="registered-grid">
+                    <!-- Registered Events here -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Registration Modal -->
+    <div class="modal-overlay" id="register-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="app.closeModal('register-modal')" title="Close">✕</button>
+            <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Secure Spot</h2>
+            <p id="modal-event-title"
+                style="color: var(--primary); margin-bottom: 2rem; font-weight: 600; font-size: 1.1rem;"></p>
+
+            <form id="register-form" onsubmit="app.submitRegistration(event)">
+                <input type="hidden" id="reg-event-id">
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Academic Email</label>
+                    <input type="email" id="reg-email" required placeholder="john@college.edu">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reg-phone">Contact Number</label>
+                        <input type="tel" id="reg-phone" required placeholder="555-0123">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-dept">Department</label>
+                        <input type="text" id="reg-dept" required placeholder="Computer Science">
+                    </div>
+                </div>
+                <button type="submit" class="btn" style="margin-top: 1rem; padding: 1rem; width: 100%;">Confirm
+                    Registration</button>
+            </form>
+        </div>
+    </div>
+
+    </main>
+
+    <!-- Footer with FAQ -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-about">
+                <h2 class="brand">CampusConnect</h2>
+                <p style="color: var(--text-muted); line-height: 1.6;">The ultimate platform for campus life. Stay
+                    updated with the latest events and build your network.</p>
+                <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                    <button class="btn-icon">FB</button>
+                    <button class="btn-icon">TW</button>
+                    <button class="btn-icon">IG</button>
+                </div>
+            </div>
+
+            <div class="faq-section">
+                <h3>Frequently Asked Questions</h3>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="this.parentElement.classList.toggle('active')">
+                        How do I register for an event? <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Simply click the "Secure Your Spot" button on any event card and fill in your academic details.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="this.parentElement.classList.toggle('active')">
+                        Where can I find my tickets? <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        All your registered event tickets are available in the "My Dashboard" section after you log in
+                        with your email.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="this.parentElement.classList.toggle('active')">
+                        How does the QR verification work? <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Organizers will scan your QR code at the event venue to mark your attendance automatically.
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <h3>Quick Links</h3>
+                <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.8rem;">
+                    <li><a href="#" style="color: var(--text-muted); text-decoration: none;">About Us</a></li>
+                    <li><a href="#" style="color: var(--text-muted); text-decoration: none;">Terms of Service</a></li>
+                    <li><a href="#" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a></li>
+                    <li><a href="#" style="color: var(--text-muted); text-decoration: none;">Support</a></li>
+                </ul>
+            </div>
+        </div>
+        <div
+            style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.9rem;">
+            &copy; 2026 CampusConnect. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- AI Assistant -->
+    <div class="ai-assistant-container">
+        <div class="ai-chat-window" id="ai-chat">
+            <div class="ai-chat-header">
+                <h3>CampusConnect AI</h3>
+                <button onclick="document.getElementById('ai-chat').classList.toggle('active')"
+                    style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem;">✕</button>
+            </div>
+            <div class="ai-chat-messages" id="ai-messages">
+                <div class="msg ai">Hello! I'm your CampusConnect AI. How can I help you find events or manage your
+                    registrations today?</div>
+            </div>
+            <div class="ai-chat-input">
+                <input type="text" id="ai-input" placeholder="Ask anything..."
+                    onkeypress="if(event.key==='Enter') app.sendAiMessage()">
+                <button class="btn" onclick="app.sendAiMessage()">Send</button>
+            </div>
+        </div>
+        <button class="ai-toggle-btn" onclick="document.getElementById('ai-chat').classList.toggle('active')"
+            title="Ask AI Assistant">
+            🤖
+        </button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
